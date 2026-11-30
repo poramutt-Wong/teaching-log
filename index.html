@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#174c73">
+  <meta name="description" content="บันทึกประวัติการสอนและสรุปชั่วโมงการสอน">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/icon-192.png">
+  <title>Teaching Log</title>
+  <style>
+    :root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#183247;background:#f3f6f9}
+    *{box-sizing:border-box}body{margin:0}header{background:#174c73;color:white;padding:22px 18px 18px}
+    header h1{margin:0;font-size:1.45rem}header p{margin:5px 0 0;color:#dceaf4;font-size:.9rem}
+    main{max-width:850px;margin:auto;padding:16px}.panel{background:white;border:1px solid #e1e8ee;border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 2px 8px #16324a0a}
+    h2{font-size:1.05rem;margin:0 0 14px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    label{display:block;font-size:.86rem;font-weight:600;margin-bottom:5px}input,textarea,select{width:100%;padding:11px;border:1px solid #cbd7e0;border-radius:10px;font:inherit;background:white;color:#183247}
+    textarea{min-height:85px;resize:vertical}.full{grid-column:1/-1}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}
+    button,.filebtn{border:0;border-radius:10px;padding:11px 15px;font:inherit;font-weight:650;cursor:pointer;background:#174c73;color:white}
+    button.secondary,.filebtn.secondary{background:#e8f0f6;color:#174c73}button.danger{background:#fff0ef;color:#a3312a}
+    .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#eef5fa;border-radius:12px;padding:12px}.stat strong{display:block;font-size:1.35rem;color:#174c73}
+    .entry{border-top:1px solid #e8edf1;padding:13px 0}.entry:first-child{border-top:0}.entry h3{margin:0 0 4px;font-size:1rem}.muted{color:#647887;font-size:.85rem}.entry p{margin:7px 0;white-space:pre-wrap}
+    .entry-actions{display:flex;gap:7px}.entry-actions button{padding:7px 10px;font-size:.82rem}
+    .toolbar{display:flex;gap:8px;flex-wrap:wrap}.toolbar input{flex:1;min-width:170px}
+    .empty{text-align:center;color:#718391;padding:20px 0}.note{font-size:.82rem;color:#657887;line-height:1.5}
+    @media(max-width:560px){.grid{grid-template-columns:1fr}.full{grid-column:auto}main{padding:12px}header{padding:19px 15px}}
+  </style>
+</head>
+<body>
+<header><h1>Teaching Log</h1><p>บันทึกการสอน • จัดเก็บข้อมูลไว้ในอุปกรณ์นี้</p></header>
+<main>
+  <section class="panel">
+    <h2 id="formTitle">เพิ่มบันทึกการสอน</h2>
+    <form id="logForm">
+      <input type="hidden" id="editId">
+      <div class="grid">
+        <div><label for="date">วันที่สอน *</label><input id="date" type="date" required></div>
+        <div><label for="student">ชื่อนักเรียน / นักศึกษา *</label><input id="student" required placeholder="ชื่อผู้เรียน"></div>
+        <div><label for="start">เวลาเริ่ม *</label><input id="start" type="time" required></div>
+        <div><label for="end">เวลาสิ้นสุด *</label><input id="end" type="time" required></div>
+        <div class="full"><label for="subject">วิชาที่สอน *</label><input id="subject" required placeholder="ชื่อวิชา / รหัสวิชา"></div>
+        <div class="full"><label for="content">เนื้อหาที่สอน *</label><textarea id="content" required placeholder="ระบุหัวข้อหรือรายละเอียดการสอน"></textarea></div>
+        <div class="full"><label for="notes">หมายเหตุ</label><textarea id="notes" placeholder="รายละเอียดเพิ่มเติม (ถ้ามี)"></textarea></div>
+      </div>
+      <div class="actions"><button type="submit" id="saveBtn">บันทึกข้อมูล</button><button type="button" class="secondary" id="cancelBtn" hidden>ยกเลิกการแก้ไข</button></div>
+    </form>
+  </section>
+  <section class="panel">
+    <h2>สรุปการสอน</h2>
+    <div class="stats"><div class="stat"><span class="muted">จำนวนครั้งที่สอน</span><strong id="count">0</strong></div><div class="stat"><span class="muted">ชั่วโมงสอนรวม</span><strong id="hours">0</strong></div></div>
+  </section>
+  <section class="panel">
+    <h2>ประวัติการสอน</h2>
+    <div class="toolbar"><input id="search" type="search" placeholder="ค้นหาชื่อผู้เรียน วิชา หรือเนื้อหา"><input id="filterDate" type="month" aria-label="กรองตามเดือน"></div>
+    <div class="actions"><button type="button" class="secondary" id="exportBtn">ส่งออก CSV</button><button type="button" class="secondary" id="backupBtn">สำรองข้อมูล JSON</button><label class="filebtn secondary" for="importFile">นำเข้าไฟล์สำรอง</label><input id="importFile" type="file" accept=".json,application/json" hidden></div>
+    <p class="note">ข้อมูลจะบันทึกอยู่ในเบราว์เซอร์ของอุปกรณ์นี้ ไม่ซิงก์ข้ามเครื่องโดยอัตโนมัติ แนะนำให้ส่งออกไฟล์สำรองเป็นระยะ</p>
+    <div id="entries"></div>
+  </section>
+</main>
+<script>
+const KEY='teaching-log-records-v1';
+const $=id=>document.getElementById(id);
+let records=load();
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch{return []}}
+function persist(){localStorage.setItem(KEY,JSON.stringify(records));render()}
+function duration(r){let [sh,sm]=r.start.split(':').map(Number),[eh,em]=r.end.split(':').map(Number);let m=eh*60+em-(sh*60+sm);if(m<0)m+=1440;return m}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){
+  $('count').textContent=records.length;
+  $('hours').textContent=(records.reduce((a,r)=>a+duration(r),0)/60).toFixed(1);
+  const q=$('search').value.trim().toLowerCase(), month=$('filterDate').value;
+  const shown=records.filter(r=>(!month||r.date.startsWith(month))&&(!q||[r.student,r.subject,r.content,r.notes].join(' ').toLowerCase().includes(q))).sort((a,b)=>(b.date+b.start).localeCompare(a.date+a.start));
+  $('entries').innerHTML=shown.length?shown.map(r=>`<article class="entry"><h3>${esc(r.subject)} — ${esc(r.student)}</h3><div class="muted">${esc(r.date)} · ${esc(r.start)}–${esc(r.end)} · ${(duration(r)/60).toFixed(2)} ชั่วโมง</div><p>${esc(r.content)}</p>${r.notes?`<p class="muted">หมายเหตุ: ${esc(r.notes)}</p>`:''}<div class="entry-actions"><button class="secondary" onclick="editRecord('${r.id}')">แก้ไข</button><button class="danger" onclick="deleteRecord('${r.id}')">ลบ</button></div></article>`).join(''):'<div class="empty">ยังไม่มีบันทึกการสอน</div>';
+}
+$('logForm').addEventListener('submit',e=>{
+ e.preventDefault();const r={id:$('editId').value||String(Date.now()),date:$('date').value,student:$('student').value.trim(),start:$('start').value,end:$('end').value,subject:$('subject').value.trim(),content:$('content').value.trim(),notes:$('notes').value.trim()};
+ if(duration(r)<=0){alert('กรุณาตรวจสอบเวลาเริ่มและเวลาสิ้นสุด');return}
+ const i=records.findIndex(x=>x.id===r.id);if(i>=0)records[i]=r;else records.push(r);
+ persist();$('logForm').reset();$('editId').value='';$('formTitle').textContent='เพิ่มบันทึกการสอน';$('saveBtn').textContent='บันทึกข้อมูล';$('cancelBtn').hidden=true;
+});
+window.editRecord=id=>{const r=records.find(x=>x.id===id);if(!r)return;for(const k of ['date','student','start','end','subject','content','notes'])$(k).value=r[k]||'';$('editId').value=r.id;$('formTitle').textContent='แก้ไขบันทึกการสอน';$('saveBtn').textContent='บันทึกการแก้ไข';$('cancelBtn').hidden=false;window.scrollTo({top:0,behavior:'smooth'})};
+window.deleteRecord=id=>{if(confirm('ยืนยันการลบบันทึกนี้หรือไม่?')){records=records.filter(x=>x.id!==id);persist()}};
+$('cancelBtn').onclick=()=>{$('logForm').reset();$('editId').value='';$('formTitle').textContent='เพิ่มบันทึกการสอน';$('saveBtn').textContent='บันทึกข้อมูล';$('cancelBtn').hidden=true};
+$('search').oninput=render;$('filterDate').onchange=render;
+$('exportBtn').onclick=()=>{const cols=['date','start','end','student','subject','content','notes'];const csv=[cols.join(','),...records.map(r=>cols.map(k=>'"'+String(r[k]??'').replace(/"/g,'""')+'"').join(','))].join('\\r\\n');const blob=new Blob(['\\ufeff'+csv],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='teaching-log.csv';a.click();URL.revokeObjectURL(a.href)};
+$('backupBtn').onclick=()=>{const blob=new Blob([JSON.stringify(records,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='teaching-log-backup.json';a.click();URL.revokeObjectURL(a.href)};
+$('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());if(!Array.isArray(data))throw Error();if(confirm('นำเข้าข้อมูล '+data.length+' รายการ? ข้อมูลเดิมจะถูกรวมด้วย')){const ids=new Set(records.map(x=>x.id));records.push(...data.filter(x=>x&&x.id&&!ids.has(x.id)));persist();alert('นำเข้าข้อมูลเรียบร้อย')}}catch{alert('ไฟล์ไม่ถูกต้อง')}e.target.value=''};
+$('date').value=new Date().toISOString().slice(0,10);render();
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body></html>
